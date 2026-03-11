@@ -1,0 +1,49 @@
+# Byte-compiled / optimized
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# Rendered output
+output/
+media/
+
+# Node modules (Remotion engine)
+remotion-app/node_modules/
+remotion-app/dist/
+remotion-app/out/
+
+# Databases
+*.db
+*.sqlite3
+
+# Scripts and temps
+test.py
+_fix_config.py
+temp_props.json
+
+# Temp files
+*.tmp
+*.log
+
+# Docker
+docker-compose.override.yml
+
+# Redis
+dump.rdb
+
+# OS
+Thumbs.db
+.DS_Store
+nul

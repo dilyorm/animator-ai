@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Motion Engine</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f0f2f5;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #1a1a1a;
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-family: inherit;
+        }
+
+        button {
+            background: #3A86FF;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #2563EB;
+        }
+
+        #status {
+            margin-top: 20px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        #video-container {
+            margin-top: 30px;
+            display: none;
+        }
+
+        video {
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Agentic Motion Engine</h1>
+        <p>Enter a prompt to generate a professional video scene.</p>
+
+        <textarea id="prompt" placeholder="E.g. Title card for 'Tech News' in blue..."></textarea>
+
+        <button onclick="generate()" id="btn">Generate Video</button>
+
+        <div id="status"></div>
+
+        <div id="video-container">
+            <h3>Generated Video</h3>
+            <video id="video" controls></video>
+        </div>
+    </div>
+
+    <script>
+        async function generate() {
+            const prompt = document.getElementById("prompt").value;
+            const btn = document.getElementById("btn");
+            const status = document.getElementById("status");
+            const container = document.getElementById("video-container");
+            const video = document.getElementById("video");
+
+            if (!prompt) return;
+
+            btn.disabled = true;
+            status.textContent = "Requesting generation...";
+            container.style.display = "none";
+            video.src = ""; // Clear
+
+            try {
+                const res = await fetch(`/generate?prompt=${encodeURIComponent(prompt)}`, { method: "POST" });
+                const data = await res.json();
+
+                if (data.status === "queued") {
+                    status.textContent = "Rendering... (Polling for result)";
+
+                    const interval = setInterval(async () => {
+                        try {
+                            // Check if video exists using GET (HEAD can cause 405 issues)
+                            const check = await fetch("/output.mp4", { method: "GET" });
+                            if (check.ok) {
+                                clearInterval(interval);
+                                status.textContent = "Render Complete!";
+                                video.src = "/output.mp4?t=" + new Date().getTime();
+                                container.style.display = "block";
+                                btn.disabled = false;
+                            }
+                        } catch (e) { console.error(e); }
+                    }, 3000);
+                } else {
+                    status.textContent = "Error: " + JSON.stringify(data);
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                status.textContent = "Error: " + e.message;
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+
+</html>
